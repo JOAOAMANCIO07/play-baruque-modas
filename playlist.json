@@ -1,30 +1,127 @@
 [
-  { "titulo": "BARUQUE BREQUE NATAL", "arquivo": "audios/BARUQUE BREQUE NATAL.mp3" },
-  { "titulo": "BARUQUE DEEP FUNK", "arquivo": "audios/BARUQUE DEEP FUNK.mp3" },
-  { "titulo": "BARUQUE DANCE", "arquivo": "audios/BARUQUE DANCE.mp3" },
-  { "titulo": "BARUQUE FUNK", "arquivo": "audios/BARUQUE FUNK.mp3" },
-  { "titulo": "BARUQUE REGGEA", "arquivo": "audios/BARUQUE REGGEA.mp3" },
-  { "titulo": "BARUQUE DEEP HOUSE 0", "arquivo": "audios/BARUQUE DEEP HOUSE 0.mp3" },
-  { "titulo": "BARUQUE DEEP HOUSE 1", "arquivo": "audios/BARUQUE DEEP HOUSE 1.mp3" },
-  { "titulo": "BARUQUE DEEP HOUSE 2", "arquivo": "audios/BARUQUE DEEP HOUSE 2.mp3" },
-  { "titulo": "BARUQUE DEEP HOUSE 4", "arquivo": "audios/BARUQUE DEEP HOUSE 4.mp3" },
-  { "titulo": "BARUQUE DEEP HOUSE 5", "arquivo": "audios/BARUQUE DEEP HOUSE 5.mp3" },
-  { "titulo": "BARUQUE DEEP HOUSE 6", "arquivo": "audios/BARUQUE DEEP HOUSE 6.mp3" },
-  { "titulo": "BARUQUE DEEP HOUSE 7", "arquivo": "audios/BARUQUE DEEP HOUSE 7.mp3" },
-  { "titulo": "BARUQUE SAMBA b", "arquivo": "audios/BARUQUE SAMBA b.mp3" },
-  { "titulo": "BOOM BAP", "arquivo": "audios/BOOM BAP.mp3" },
-  { "titulo": "BOOM BAP2", "arquivo": "audios/BOOM BAP2.mp3" },
-  { "titulo": "BOOM BAP3", "arquivo": "audios/BOOM BAP3.mp3" },
-  { "titulo": "ESTILO E VARIEDADE", "arquivo": "audios/ESTILO E VARIEDADE.mp3" },
-  { "titulo": "ESTILO E VARIEDADE2", "arquivo": "audios/ESTILO E VARIEDADE2.mp3" },
-  { "titulo": "NATAL PROMOÇAO", "arquivo": "audios/NATAL PROMOÇAO.mp3" },
-  { "titulo": "NATAL PROMOÇAO2", "arquivo": "audios/NATAL PROMOÇAO2.mp3" },
-  { "titulo": "BARUQUE ESTILO", "arquivo": "audios/BARUQUE ESTILO.mp3" },
-  { "titulo": "BARUQUE MODAS", "arquivo": "audios/BARUQUE MODAS.mp3" },
-  { "titulo": "BARUQUE SAMBA", "arquivo": "audios/BARUQUE SAMBA.mp3" },
-  { "titulo": "BARUQUE SAMBAO", "arquivo": "audios/BARUQUE SAMBAO.mp3" },
-  { "titulo": "BARUQUE SAMBINHA", "arquivo": "audios/BARUQUE SAMBINHA.mp3" },
-  { "titulo": "BARUQUE SBQ", "arquivo": "audios/BARUQUE SBQ.mp3" },
-  { "titulo": "NATAL PROMOÇÃO", "arquivo": "audios/NATAL PROMOÇAO.mp3" },
-  { "titulo": "NATAL PROMOÇÃO2", "arquivo": "audios/NATAL PROMOÇAO2.mp3" }
+  {
+    "title": "BARUQUE DANCE",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DANCE.mp3"
+  },
+  {
+    "title": "BARUQUE DEEP FUNK",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DEEP FUNK.mp3"
+  },
+  {
+    "title": "BARUQUE DEEP HOUSE 0",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DEEP HOUSE 0.mp3"
+  },
+  {
+    "title": "BARUQUE DEEP HOUSE 1",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DEEP HOUSE 1.mp3"
+  },
+  {
+    "title": "BARUQUE DEEP HOUSE 2",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DEEP HOUSE 2.mp3"
+  },
+  {
+    "title": "BARUQUE DEEP HOUSE 4",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DEEP HOUSE 4.mp3"
+  },
+  {
+    "title": "BARUQUE DEEP HOUSE 5",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DEEP HOUSE 5.mp3"
+  },
+  {
+    "title": "BARUQUE DEEP HOUSE 6",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DEEP HOUSE 6.mp3"
+  },
+  {
+    "title": "BARUQUE DEEP HOUSE 7",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE DEEP HOUSE 7.mp3"
+  },
+  {
+    "title": "BARUQUE FUNK",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE FUNK.mp3"
+  },
+  {
+    "title": "BARUQUE REGGEA",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BARUQUE REGGEA.mp3"
+  },
+  {
+    "title": "BOOM BAP",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BOOM BAP.mp3"
+  },
+  {
+    "title": "BOOM BAP2",
+    "category": "BARUQUE",
+    "file": "audios/baruque/BOOM BAP2.mp3"
+  },
+  {
+    "title": "ESTILO E VARIEDADE",
+    "category": "BARUQUE",
+    "file": "audios/baruque/ESTILO E VARIEDADE.mp3"
+  },
+  {
+    "title": "ESTILO E VARIEDADE2",
+    "category": "BARUQUE",
+    "file": "audios/baruque/ESTILO E VARIEDADE2.mp3"
+  },
+  {
+    "title": "BARUQUE BREQUE NATAL",
+    "category": "NATAL",
+    "file": "audios/natal/BARUQUE BREQUE NATAL.mp3"
+  },
+  {
+    "title": "BARUQUE MODAS",
+    "category": "NATAL",
+    "file": "audios/natal/BARUQUE MODAS.mp3"
+  },
+  {
+    "title": "BARUQUE SAMBA b",
+    "category": "NATAL",
+    "file": "audios/natal/BARUQUE SAMBA b.mp3"
+  },
+  {
+    "title": "BARUQUE SAMBA",
+    "category": "NATAL",
+    "file": "audios/natal/BARUQUE SAMBA.mp3"
+  },
+  {
+    "title": "BARUQUE SAMBAO",
+    "category": "NATAL",
+    "file": "audios/natal/BARUQUE SAMBAO.mp3"
+  },
+  {
+    "title": "BARUQUE SAMBINHA",
+    "category": "NATAL",
+    "file": "audios/natal/BARUQUE SAMBINHA.mp3"
+  },
+  {
+    "title": "BARUQUE SBQ",
+    "category": "NATAL",
+    "file": "audios/natal/BARUQUE SBQ.mp3"
+  },
+  {
+    "title": "BOOM BAP",
+    "category": "NATAL",
+    "file": "audios/natal/BOOM BAP.mp3"
+  },
+  {
+    "title": "NATAL PROMOÇAO",
+    "category": "NATAL",
+    "file": "audios/natal/NATAL PROMOÇAO.mp3"
+  },
+  {
+    "title": "PROMOÇAO NATAL",
+    "category": "NATAL",
+    "file": "audios/natal/PROMOÇAO NATAL.mp3"
+  }
 ]

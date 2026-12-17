@@ -290,7 +290,7 @@
       border: 1.5px solid rgba(0, 247, 255, 0.4);
       padding: 10px 14px;
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 0 calc(6px + var(--beat) * 14px) rgba(0, 247, 255, 0.25);
     }
 
@@ -324,6 +324,37 @@
       color: var(--neon-lime);
       font-weight: 800;
       text-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(0, 247, 255, 0.45);
+      background: #070a12;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 247, 255, 0.28), rgba(255, 0, 140, 0.28));
+      border-color: var(--neon-pink);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 247, 255, 0.45);
     }
 
     .playlist {
@@ -431,6 +462,8 @@
       <span>LISTA DE REPRODUÇÃO</span>
       <span class="auto-badge">&#9889; AUTO-PLAY CONTÍNUO</span>
     </div>
+
+    <div class="tabs-bar" id="tabsBar"></div>
     <ul class="playlist" id="playlistEl"></ul>
     <div class="status-msg" id="statusMsg"></div>
   </div>
@@ -438,25 +471,23 @@
   <audio id="audioEl" crossorigin="anonymous" preload="auto"></audio>
 
   <script>
-    // Lista de backup caso o playlist.json não esteja acessível no momento
-    const playlistFallback = [
-      { titulo: "BARUQUE ESTILO", arquivo: "audios/BARUQUE ESTILO.mp3" },
-      { titulo: "BARUQUE MODAS", arquivo: "audios/BARUQUE MODAS.mp3" },
-      { titulo: "BARUQUE SAMBA b", arquivo: "audios/BARUQUE SAMBA b.mp3" },
-      { titulo: "BARUQUE SAMBA", arquivo: "audios/BARUQUE SAMBA.mp3" },
-      { titulo: "BARUQUE SAMBAO", arquivo: "audios/BARUQUE SAMBAO.mp3" },
-      { titulo: "BARUQUE SAMBINHA", arquivo: "audios/BARUQUE SAMBINHA.mp3" },
-      { titulo: "BARUQUE SBQ", arquivo: "audios/BARUQUE SBQ.mp3" },
-      { titulo: "BOOM BAP", arquivo: "audios/BOOM BAP.mp3" },
-      { titulo: "BOOM BAP2", arquivo: "audios/BOOM BAP2.mp3" },
-      { titulo: "BOOM BAP3", arquivo: "audios/BOOM BAP3.mp3" },
-      { titulo: "ESTILO E VARIEDADE", arquivo: "audios/ESTILO E VARIEDADE.mp3" },
-      { titulo: "ESTILO E VARIEDADE2", arquivo: "audios/ESTILO E VARIEDADE2.mp3" },
-      { titulo: "NATAL PROMOÇÃO", arquivo: "audios/NATAL PROMOÇÃO.mp3" },
-      { titulo: "NATAL PROMOÇÃO2", arquivo: "audios/NATAL PROMOÇÃO2.mp3" }
-    ];
+    // Lista de segurança por categoria caso o playlist.json não carregue
+    const catalogoFallback = {
+      BARUQUE: [
+        { title: "BARUQUE ESTILO", file: "audios/baruque/BARUQUE ESTILO.mp3" },
+        { title: "BARUQUE MODAS", file: "audios/baruque/BARUQUE MODAS.mp3" }
+      ],
+      NATAL: [
+        { title: "NATAL PROMOÇÃO", file: "audios/natal/NATAL PROMOÇÃO.mp3" },
+        { title: "NATAL PROMOÇÃO2", file: "audios/natal/NATAL PROMOÇÃO2.mp3" }
+      ]
+    };
 
-    let playlist = [];
+    let catalogoPorAba = {};
+    let nomesAbas = [];
+    let abaAtiva = "";
+    let abaTocando = "";
+    let indiceTocando = 0;
 
     const audio = document.getElementById("audioEl");
     const playerCard = document.getElementById("playerCard");
@@ -471,12 +502,12 @@
     const volumeBar = document.getElementById("volumeBar");
     const volPercent = document.getElementById("volPercent");
     const btnMute = document.getElementById("btnMute");
+    const tabsBar = document.getElementById("tabsBar");
     const playlistEl = document.getElementById("playlistEl");
     const statusMsg = document.getElementById("statusMsg");
     const canvas = document.getElementById("equalizer");
     const ctx = canvas.getContext("2d");
 
-    let currentIndex = 0;
     let isSeeking = false;
     let audioCtx = null;
     let analyser = null;
@@ -510,54 +541,94 @@
       }
     }
 
-    function normalizarPlaylist(dados) {
+    function normalizarLista(dados) {
       if (!Array.isArray(dados)) return [];
       return dados
-        .filter((item) => item && typeof item.arquivo === "string" && item.arquivo.trim().length > 0)
         .map((item) => {
-          const arq = item.arquivo.trim();
-          const nomePadrao = arq.split("/").pop().replace(/\.mp3$/i, "");
+          if (!item || typeof item !== "object") return null;
+          const arqBruto = (typeof item.file === "string" && item.file.trim())
+            ? item.file.trim()
+            : ((typeof item.arquivo === "string" && item.arquivo.trim()) ? item.arquivo.trim() : "");
+          if (!arqBruto) return null;
+
+          const tituloBruto = (typeof item.title === "string" && item.title.trim())
+            ? item.title.trim()
+            : ((typeof item.titulo === "string" && item.titulo.trim()) ? item.titulo.trim() : "");
+
+          const nomePadrao = arqBruto.split("/").pop().replace(/\.mp3$/i, "");
           return {
-            titulo: (typeof item.titulo === "string" && item.titulo.trim().length > 0)
-              ? item.titulo.trim()
-              : nomePadrao,
-            arquivo: arq
+            titulo: tituloBruto || nomePadrao,
+            arquivo: arqBruto
           };
-        });
+        })
+        .filter(Boolean);
     }
 
-    async function carregarPlaylistJson() {
-      try {
-        const resp = await fetch("./playlist.json?v=" + Date.now(), { cache: "no-store" });
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        const dados = await resp.json();
-        const listaLimpa = normalizarPlaylist(dados);
-        if (listaLimpa.length > 0) {
-          playlist = listaLimpa;
-          statusMsg.textContent = "";
-        } else {
-          playlist = normalizarPlaylist(playlistFallback);
-        }
-      } catch (err) {
-        playlist = normalizarPlaylist(playlistFallback);
-        statusMsg.textContent = "Usando lista local de segurança (playlist.json não carregado).";
+    function normalizarCatalogo(dados) {
+      const limpo = {};
+
+      if (Array.isArray(dados)) {
+        dados.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const catRaw = (typeof item.category === "string" && item.category.trim())
+            ? item.category.trim()
+            : ((typeof item.categoria === "string" && item.categoria.trim()) ? item.categoria.trim() : "GERAL");
+          const chaveCat = catRaw.toUpperCase();
+          if (!limpo[chaveCat]) limpo[chaveCat] = [];
+          limpo[chaveCat].push(item);
+        });
+
+        Object.keys(limpo).forEach((chave) => {
+          const listaNormalizada = normalizarLista(limpo[chave]);
+          if (listaNormalizada.length > 0) {
+            limpo[chave] = listaNormalizada;
+          } else {
+            delete limpo[chave];
+          }
+        });
+        return limpo;
       }
 
-      loadTrack(0, false);
+      if (dados && typeof dados === "object") {
+        Object.keys(dados).forEach((chave) => {
+          const nomeLimpo = String(chave).trim().toUpperCase();
+          if (!nomeLimpo) return;
+          const lista = normalizarLista(dados[chave]);
+          if (lista.length > 0) {
+            limpo[nomeLimpo] = lista;
+          }
+        });
+      }
+
+      return limpo;
     }
 
-    function loadTrack(index, autoPlay) {
-      if (playlist.length === 0) return;
-      currentIndex = (index + playlist.length) % playlist.length;
-      const item = playlist[currentIndex];
+    function atualizarCabecalhoFaixa() {
+      const listaAtual = catalogoPorAba[abaTocando] || [];
+      if (listaAtual.length === 0) {
+        trackTitle.textContent = "Nenhuma faixa disponível";
+        trackCounter.textContent = "Faixa 0 de 0";
+        return;
+      }
+      const item = listaAtual[indiceTocando] || listaAtual[0];
+      trackTitle.textContent = item.titulo;
+      trackCounter.textContent = "Faixa " + (indiceTocando + 1) + " de " + listaAtual.length;
+    }
+
+    function carregarFaixa(abaNome, indice, autoPlay) {
+      const lista = catalogoPorAba[abaNome] || [];
+      if (lista.length === 0) return;
+
+      abaTocando = abaNome;
+      indiceTocando = (indice + lista.length) % lista.length;
+      const item = lista[indiceTocando];
       statusMsg.textContent = "";
 
       audio.src = /^https?:\/\//i.test(item.arquivo) ? item.arquivo : encodeURI(item.arquivo);
-      trackTitle.textContent = item.titulo;
-      trackCounter.textContent = "Faixa " + (currentIndex + 1) + " de " + playlist.length;
       seekBar.value = 0;
       currentTimeEl.textContent = "00:00";
       totalDurationEl.textContent = "00:00";
+      atualizarCabecalhoFaixa();
       renderPlaylist();
 
       if (autoPlay) {
@@ -572,13 +643,83 @@
         statusMsg.textContent = "";
       }).catch(() => {
         btnPlayPause.innerHTML = "&#9654;";
-        statusMsg.textContent = "Toque no botão Play para liberar o áudio no celular.";
+        statusMsg.textContent = "Toque no botão Play para liberar o áudio.";
       });
     }
 
     function pauseAudio() {
       audio.pause();
       btnPlayPause.innerHTML = "&#9654;";
+    }
+
+    function selecionarAba(nomeAba) {
+      if (!catalogoPorAba[nomeAba]) return;
+      abaAtiva = nomeAba;
+      renderTabs();
+      renderPlaylist();
+    }
+
+    function renderTabs() {
+      tabsBar.innerHTML = "";
+      nomesAbas.forEach((nomeAba) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (nomeAba === abaAtiva ? " active" : "");
+        btn.textContent = nomeAba;
+        btn.addEventListener("click", () => selecionarAba(nomeAba));
+        tabsBar.appendChild(btn);
+      });
+    }
+
+    function renderPlaylist() {
+      const lista = catalogoPorAba[abaAtiva] || [];
+      playlistEl.innerHTML = "";
+
+      lista.forEach((item, idx) => {
+        const li = document.createElement("li");
+        const ehFaixaTocando = (abaAtiva === abaTocando && idx === indiceTocando);
+        if (ehFaixaTocando) li.classList.add("active");
+
+        const num = document.createElement("span");
+        num.className = "num";
+        num.textContent = String(idx + 1).padStart(2, "0");
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = item.titulo;
+
+        li.appendChild(num);
+        li.appendChild(name);
+        li.addEventListener("click", () => carregarFaixa(abaAtiva, idx, true));
+        playlistEl.appendChild(li);
+      });
+    }
+
+    async function inicializarCatalogo() {
+      let catalogoCarregado = {};
+      try {
+        const resp = await fetch("./playlist.json?v=" + Date.now(), { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const dados = await resp.json();
+        catalogoCarregado = normalizarCatalogo(dados);
+        if (Object.keys(catalogoCarregado).length === 0) {
+          catalogoCarregado = normalizarCatalogo(catalogoFallback);
+        } else {
+          statusMsg.textContent = "";
+        }
+      } catch (err) {
+        catalogoCarregado = normalizarCatalogo(catalogoFallback);
+        statusMsg.textContent = "Usando lista local de backup (playlist.json não encontrado).";
+      }
+
+      catalogoPorAba = catalogoCarregado;
+      nomesAbas = Object.keys(catalogoPorAba);
+      abaAtiva = nomesAbas[0] || "";
+      abaTocando = abaAtiva;
+      indiceTocando = 0;
+
+      renderTabs();
+      carregarFaixa(abaTocando, 0, false);
     }
 
     btnPlayPause.addEventListener("click", () => {
@@ -593,20 +734,22 @@
       if (audio.currentTime > 4) {
         audio.currentTime = 0;
       } else {
-        loadTrack(currentIndex - 1, true);
+        carregarFaixa(abaTocando, indiceTocando - 1, true);
       }
     });
 
     btnNext.addEventListener("click", () => {
-      loadTrack(currentIndex + 1, true);
+      carregarFaixa(abaTocando, indiceTocando + 1, true);
     });
 
     audio.addEventListener("ended", () => {
-      loadTrack(currentIndex + 1, true);
+      carregarFaixa(abaTocando, indiceTocando + 1, true);
     });
 
     audio.addEventListener("error", () => {
-      statusMsg.textContent = "Arquivo não encontrado ou inválido: " + playlist[currentIndex].arquivo;
+      const lista = catalogoPorAba[abaTocando] || [];
+      const atual = lista[indiceTocando];
+      statusMsg.textContent = "Arquivo não encontrado ou inválido: " + (atual ? atual.arquivo : "");
     });
 
     audio.addEventListener("timeupdate", () => {
@@ -647,27 +790,6 @@
       const vol = audio.muted ? 0 : Math.round(audio.volume * 100);
       volPercent.textContent = vol + "%";
       btnMute.innerHTML = vol === 0 ? "&#128263;" : "&#128266;";
-    }
-
-    function renderPlaylist() {
-      playlistEl.innerHTML = "";
-      playlist.forEach((item, idx) => {
-        const li = document.createElement("li");
-        if (idx === currentIndex) li.classList.add("active");
-
-        const num = document.createElement("span");
-        num.className = "num";
-        num.textContent = String(idx + 1).padStart(2, "0");
-
-        const name = document.createElement("span");
-        name.className = "name";
-        name.textContent = item.titulo;
-
-        li.appendChild(num);
-        li.appendChild(name);
-        li.addEventListener("click", () => loadTrack(idx, true));
-        playlistEl.appendChild(li);
-      });
     }
 
     function renderNeonLoop() {
@@ -743,7 +865,7 @@
       }
     }
 
-    carregarPlaylistJson();
+    inicializarCatalogo();
     renderNeonLoop();
   </script>
 </body>
